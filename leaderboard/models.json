@@ -1,0 +1,14 @@
+{
+ "alphaearth": {"title": "AlphaEarth", "kind": "Satellite embedding", "dim": 64, "trained": "trained on the world", "paper": "https://arxiv.org/abs/2507.22291"},
+ "tessera": {"title": "TESSERA", "kind": "Satellite embedding", "dim": 128, "trained": "trained on the world", "paper": "https://arxiv.org/abs/2506.20380"},
+ "aether": {"title": "AETHER", "kind": "Satellite embedding + places", "dim": 128, "trained": "trained on each city", "paper": "https://arxiv.org/abs/2510.09894"},
+ "geoclip": {"title": "GeoCLIP", "kind": "Location encoder", "dim": 512, "trained": "trained on the world", "paper": "https://arxiv.org/abs/2309.16020"},
+ "satclip": {"title": "SatCLIP", "kind": "Location encoder", "dim": 256, "trained": "trained on the world", "paper": "https://arxiv.org/abs/2311.17179"},
+ "calliper": {"title": "CaLLiPer", "kind": "Location encoder", "dim": 128, "trained": "trained on each city", "paper": "https://doi.org/10.1016/j.compenvurbsys.2025.102299"},
+ "space2vec": {"title": "Space2Vec", "kind": "Location encoder", "dim": 64, "trained": "trained on each city", "paper": "https://arxiv.org/abs/2003.00824"},
+ "pe": {"title": "PE", "kind": "Position only", "dim": 192, "trained": "untrained", "paper": "https://doi.org/10.1016/j.isprsjprs.2023.06.016"},
+ "cityfm": {"title": "CityFM", "kind": "Region embedding", "dim": 1792, "trained": "trained on each city", "paper": "https://doi.org/10.1145/3627673.3679662"},
+ "musecl": {"title": "MuseCL", "kind": "Region embedding", "dim": 128, "trained": "trained on each city", "paper": "https://doi.org/10.24963/ijcai.2024/834"},
+ "urban2vec": {"title": "Urban2Vec", "kind": "Region embedding", "dim": 200, "trained": "trained on each city", "paper": "https://arxiv.org/abs/2001.11101"},
+ "place2vec": {"title": "Place2Vec", "kind": "Region embedding", "dim": 350, "trained": "trained on each city", "paper": "https://doi.org/10.1145/3139958.3140054"}
+}

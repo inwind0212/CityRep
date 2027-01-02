@@ -1,0 +1,22 @@
+{
+ "city": {
+  "landuse": {"title": "Land use", "short": "LUC", "kind": "classification", "geometry": "points", "label": "class of the land-use map at the point"},
+  "road_density": {"title": "Road density", "short": "RDE", "kind": "regression", "geometry": "grid", "grid": "worldpop_3arcsec", "label": "metres of drivable road per km2, December 2024"},
+  "population": {"title": "Population", "short": "POP", "kind": "regression", "geometry": "grid", "grid": "worldpop_3arcsec", "label": "residents in the cell, 2024"},
+  "age": {"title": "Age structure", "short": "AGE", "kind": "distribution", "geometry": "zones", "grid": "worldpop_3arcsec", "label": "shares of ten age groups in a census unit, 2024", "head": {"batch": 32}},
+  "gdp": {"title": "GDP", "short": "GDP", "kind": "regression", "geometry": "grid", "grid": "gdp_30arcsec", "label": "GDP of the cell in 2024, constant 2021 international dollars (PPP)", "head": {"batch": 32}},
+  "nightlight": {"title": "Night-time lights", "short": "NTL", "kind": "regression", "geometry": "grid", "grid": "nightlight_15arcsec", "label": "average radiance of 2024, nW/cm2/sr", "head": {"batch": 32}},
+  "pm25": {"title": "PM2.5", "short": "PM2.5", "kind": "regression", "geometry": "grid", "grid": "pm25_0p01deg", "label": "annual mean of 2024, ug/m3", "head": {"batch": 32}},
+  "lst": {"title": "Land surface temperature", "short": "LST", "kind": "regression", "geometry": "grid", "grid": "modis_1km", "label": "mean daytime temperature of 2024, degrees Celsius", "head": {"batch": 32}}
+ },
+ "global": {
+  "landuse": {"title": "Land use", "short": "LUC", "kind": "classification", "geometry": "points", "label": "class of the OpenStreetMap object at the point, January 2025"},
+  "road_density": {"title": "Road density", "short": "RDE", "kind": "regression", "geometry": "grid", "grid": "worldpop_3arcsec", "part_of": "population", "label": "metres of drivable road per km2 in cells with a road, December 2024", "head": {"batch": 8192}},
+  "population": {"title": "Population", "short": "POP", "kind": "regression", "geometry": "grid", "grid": "worldpop_3arcsec", "label": "residents per km2, 2024", "head": {"batch": 8192}},
+  "age": {"title": "Age structure", "short": "AGE", "kind": "distribution", "geometry": "zones", "grid": "worldpop_3arcsec", "label": "shares of ten age groups in a census unit, 2024"},
+  "gdp": {"title": "GDP", "short": "GDP", "kind": "regression", "geometry": "grid", "grid": "gdp_30arcsec", "label": "GDP per km2 in 2024, constant 2021 international dollars (PPP)"},
+  "nightlight": {"title": "Night-time lights", "short": "NTL", "kind": "regression", "geometry": "grid", "grid": "nightlight_15arcsec", "label": "average radiance of 2024, nW/cm2/sr"},
+  "pm25": {"title": "PM2.5", "short": "PM2.5", "kind": "regression", "geometry": "grid", "grid": "pm25_0p01deg", "label": "annual mean of 2024, ug/m3"},
+  "lst": {"title": "Land surface temperature", "short": "LST", "kind": "regression", "geometry": "grid", "grid": "modis_1km", "label": "mean daytime temperature of 2024, degrees Celsius"}
+ }
+}

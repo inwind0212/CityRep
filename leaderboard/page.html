@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CityRep leaderboard</title>
+<base target="_blank">
+<style>
+:root { color-scheme: light; --surface: #ffffff; --panel: #f7f7f7; --line: #e2e2e2; --text: #191919; --soft: #5f5f5f; --accent: #3b738f; --dot: #dfe2e3; --sea: #f5f8f9; --chosen: #e6f0f2; --mark: #2a5674; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --surface: #191919; --panel: #232323; --line: #3a3a3a; --text: #efefef; --soft: #a6a6a6; --accent: #85c4c9; --dot: #3d4143; --sea: #1f2426; --chosen: #26363c; --mark: #a8dbd9; } }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 72px; }
+h1 { font-size: 27px; font-weight: 650; letter-spacing: -.01em; margin: 0; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+.lead { margin: 10px 0 0; max-width: none; text-wrap: pretty; color: var(--soft); }
+nav { display: flex; gap: 22px; }
+nav a { font-size: 15px; color: var(--soft); text-decoration: none; } nav a:hover { color: var(--accent); }
+.scopes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 22px; }
+.scopes button { font: inherit; text-align: left; padding: 13px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+.scopes button:hover { border-color: var(--accent); } .scopes b { display: block; font-size: 19px; font-weight: 600; } .scopes span { font-size: 14px; color: var(--soft); }
+.scopes button[aria-pressed=true] { background: var(--chosen); border-color: var(--accent); } .scopes button[aria-pressed=true] b { color: var(--mark); }
+#mapfirst:not(:empty) { margin-bottom: 26px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 26px; border-bottom: 1px solid var(--line); margin: 22px 0 16px; }
+.tabs button { font: inherit; font-size: 16px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 0; color: var(--soft); cursor: pointer; }
+.tabs button[aria-pressed=true] { color: var(--text); font-weight: 600; border-color: var(--accent); } .tabs button:hover { color: var(--text); }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; } .line p { margin: 0; }
+.line button { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; padding: 2px 0; margin-left: 18px; cursor: pointer; } .line button:hover { text-decoration: underline; }
+th small { display: block; font-size: 11px; font-weight: 400; min-height: 1.4em; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; } @media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
+figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; } figcaption { font-size: 13px; color: var(--soft); min-height: 58px; } figcaption b { display: block; font-size: 15px; color: var(--text); font-weight: 600; }
+svg { display: block; width: 100%; height: auto; } svg text { font: 12px system-ui, sans-serif; fill: var(--soft); } svg .grid { stroke: var(--line); } svg .m { cursor: pointer; }
+svg .m circle { fill: var(--soft); stroke: var(--surface); stroke-width: 1.5; } svg .m path { fill: none; stroke: var(--soft); stroke-width: 1.5; opacity: .45; } svg .m path.hit { stroke: transparent; stroke-width: 12; opacity: 1; }
+svg .m.pin circle, svg .m:hover circle { fill: var(--accent); } svg .m.pin path:not(.hit), svg .m:hover path:not(.hit) { stroke: var(--accent); stroke-width: 2.5; opacity: 1; } svg .m.pin text, svg .m:hover text { fill: var(--text); font-weight: 600; }
+h2 { font-size: 19px; margin: 40px 0 6px; }
+p { margin: 0 0 10px; max-width: 75ch; }
+.soft, th, .note { color: var(--soft); }
+a { color: var(--accent); }
+.options { display: grid; grid-template-columns: max-content 1fr; gap: 9px 18px; align-items: center; } .options > span:nth-child(odd) { font-size: 13px; color: var(--soft); } .options > span:nth-child(even) { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+@media (max-width: 640px) { .options { grid-template-columns: 1fr; gap: 4px; } }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 16px 0 14px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px; }
+legend { float: left; margin-right: 8px; color: var(--soft); font-size: 13px; }
+select, input[type=search] { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: var(--surface); color: var(--text); padding: 5px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--chosen); color: var(--mark); font-weight: 600; } .seg button:hover { color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.scroll { overflow-x: auto; border-top: 1px solid var(--text); border-bottom: 1px solid var(--text); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 0; }
+th { font-weight: 500; font-size: 13px; background: var(--surface); position: sticky; top: 0; vertical-align: top; }
+tbody tr:hover { background: var(--sea); } td:first-child:not(:only-child) { color: var(--soft); }
+th button { all: unset; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--text); }
+th[aria-sort=ascending] button::after { content: " ↑"; } th[aria-sort=descending] button::after { content: " ↓"; }
+th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+td.model { font-weight: 600; } td.model a { color: var(--text); text-decoration: none; } td.model a:hover { color: var(--accent); text-decoration: underline; }
+td.best { font-weight: 700; }
+.stage { position: relative; } .stage canvas { display: block; width: 100%; cursor: pointer; background: var(--sea); border-radius: 10px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font-size: 13px; line-height: 1.45; box-shadow: 0 4px 16px #0003; min-width: 150px; white-space: nowrap; }
+.tip b { display: block; font-size: 14px; } .tip div { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; } .tip .now { font-weight: 600; }
+.find { margin-top: 22px; } .find input { width: 270px; } .find button#everywhere { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+section h2 { margin: 18px 0 10px; }
+.key { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); flex-wrap: wrap; }
+.key i { width: 160px; height: 9px; border-radius: 5px; } .key u { width: 9px; height: 9px; border-radius: 50%; background: var(--dot); margin-left: 14px; }
+.note { font-size: 13px; margin-top: 10px; max-width: none; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; }
+.text { margin-top: 0; }
+.pick { border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; margin: 0 0 16px; }
+.pick .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .pick .list { margin-top: 8px; }
+.pick .tools button { font: inherit; font-size: 13px; border: 0; background: none; padding: 2px 0; color: var(--accent); cursor: pointer; } .pick .tools button:hover { text-decoration: underline; }
+.pick .tools #fold { font-size: 14px; color: var(--text); margin-right: auto; text-decoration: none; } #fold::before { content: "▸"; display: inline-block; width: 1.2em; color: var(--soft); } #fold[aria-expanded=true]::before { content: "▾"; }
+.pick .tools input { padding: 2px 8px; font-size: 13px; }
+.pick .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 14px; max-height: 172px; overflow-y: auto; font-size: 14px; }
+.pick label { display: flex; gap: 7px; align-items: center; padding: 3px 0; }
+.pick input[type=checkbox] { accent-color: var(--accent); }
+.mine { background: var(--panel); }
+.mine td.model::after { content: "your result"; display: inline-block; margin-top: 2px; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; padding: 0 5px; font-size: 11px; font-weight: 500; }
+.drop { border: 1px dashed var(--soft); border-radius: 8px; padding: 14px 16px; margin: 6px 0 20px; }
+.drop.over { border-color: var(--accent); background: var(--panel); }
+.drop p { margin: 0 0 8px; }
+.drop button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; margin-right: 6px; cursor: pointer; }
+#status { margin: 14px 0 0; font-size: 14px; white-space: pre-line; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>CityRep leaderboard</h1>
+  <nav><a href="https://arxiv.org/abs/2605.26036">Paper</a><a href="https://github.com/inwind0212/CityRep">Code</a><a href="https://huggingface.co/datasets/Junyuan-0212/CityRep">Data</a></nav>
+</header>
+<p class="lead">A unified benchmark for urban representations across cities, tasks and modalities.</p>
+<div class="scopes" id="scope" role="group" aria-label="Evaluation"></div>
+<div class="options">
+  <span>Split</span><span><span class="seg" id="split"></span></span>
+  <span data-for="head">Task head</span><span data-for="head"><span class="seg" id="head"></span></span>
+  <span>Metric</span><span>
+    <fieldset><legend>Land use</legend><span class="seg" id="classification"></span></fieldset>
+    <fieldset><legend>Age</legend><span class="seg" id="distribution"></span></fieldset>
+    <fieldset><legend>Other tasks</legend><span class="seg" id="regression"></span></fieldset>
+  </span>
+  <span>Show</span><span><span class="seg" id="value"></span></span>
+</div>
+<p id="status" role="status" hidden></p>
+<div class="tabs" id="tabs"></div>
+
+<section data-tab="ranking">
+<div id="mapfirst"></div>
+<div id="pickfirst">
+<div class="pick" id="pick">
+  <div class="tools"><button type="button" id="fold" aria-controls="list"></button><input type="search" id="query" aria-label="Find a country" placeholder="find a country"><button type="button" id="all">Select all</button><button type="button" id="none">Select none</button></div>
+  <div class="list" id="list"></div>
+</div>
+</div>
+<p id="empty" hidden></p>
+<div class="results">
+  <div class="line"><p class="note text" id="about"></p><span><button type="button" id="copy">Copy as Markdown</button><button type="button" id="save">Download CSV</button></span></div>
+  <div class="scroll"><table id="board"></table></div>
+  <p class="note" id="legend"></p>
+</div></section>
+
+<section data-tab="places">
+  <div id="mapsecond"><div id="mapbox">
+  <div class="controls">
+    <fieldset><legend>Task on the map</legend><select id="maptask" aria-label="Task on the map"></select></fieldset>
+    <fieldset><legend>Model on the map</legend><select id="mapmodel" aria-label="Model on the map"></select></fieldset>
+  </div>
+  <div class="stage"><canvas id="world" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
+  <div class="key" id="key"></div>
+  </div></div>
+  <div class="controls find">
+    <fieldset id="cities"><legend>City</legend><span class="seg" id="focus"></span></fieldset>
+    <fieldset id="countries"><legend>Country</legend><input type="search" id="search" list="names" placeholder="type a name, or click on the map" aria-label="Country"><datalist id="names"></datalist><button type="button" id="everywhere">All countries</button></fieldset>
+  </div>
+  <h2 id="placetitle"></h2>
+  <div class="scroll"><table id="detail"></table></div>
+  <p class="note" id="detailnote"></p>
+</section>
+
+<section data-tab="settings"><div id="picksecond"></div><div class="results">
+  <div class="controls">
+    <fieldset><legend>Task in the charts</legend><select id="charttask" aria-label="Task in the charts"></select></fieldset>
+  </div>
+  <div class="pair">
+    <figure><figcaption><b id="paritytitle"></b><span id="paritynote"></span></figcaption><svg id="parity" role="img" aria-labelledby="paritytitle"></svg></figure>
+    <figure><figcaption><b id="decaytitle">Distance to the training data</b><span id="decaynote"></span></figcaption><svg id="decay" role="img" aria-labelledby="decaytitle"></svg></figure>
+  </div>
+  <p class="note">A click on a model highlights it in both charts, another click removes it.</p>
+  <div class="controls">
+    <fieldset><legend>Compare</legend><span class="seg" id="axis"></span></fieldset>
+    <fieldset><legend>Task in the table</legend><select id="acrosstask" aria-label="Task in the table"></select></fieldset>
+  </div>
+  <div class="scroll"><table id="settings"></table></div>
+  <p class="note" id="acrossnote"></p>
+</div></section>
+
+<section data-tab="own">
+  <div class="drop" id="drop">
+    <p><b>Compare your own results.</b> Choose the folder with the result files of <code>cityrep evaluate</code>, or a CSV table with the columns of <a href="https://github.com/inwind0212/CityRep/blob/main/leaderboard/city.csv">city.csv</a>, or drop them anywhere on this page. The files are read in the browser and are not sent anywhere.</p>
+    <button type="button" id="folder">Choose a folder</button><button type="button" id="files">Choose files</button><button type="button" id="clear" hidden>Remove my results</button>
+    <input type="file" id="infolder" webkitdirectory multiple hidden><input type="file" id="infiles" accept=".json,.csv" multiple hidden>
+  </div>
+  <h2>Evaluate a model</h2>
+  <pre id="commands"></pre>
+  <p>To add a model to this page, send its result files in a <a href="https://github.com/inwind0212/CityRep/blob/main/leaderboard/README.md#adding-a-model">pull request</a>.</p>
+</section>
+</main>
+<script>
+const DATA = /*DATA*/null;
+
+// ---- calculation: the rules of cityrep/results.py
+const TASKS = Object.keys(DATA.short), mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+const OWN = {};  // scope -> protocol -> model -> place index -> {seed: [score, other metrics]}
+const position = {};
+for (const s in DATA.scopes) position[s] = new Map(DATA.scopes[s].places.map(([t, p], i) => [t + "/" + p, i]));
+
+function ranks(v, up) {  // 1 is the best; equal values share the mean of their ranks
+  return v.map(x => { let better = 0, same = 0; for (const y of v) { if (y === x) same++; else if (up ? y > x : y < x) better++; } return better + (same + 1) / 2; });
+}
+
+function board(scope, protocol, chosen = null, pick = {}) {  // chosen: a set of places, or null for all; pick: kind of task -> number of the metric in DATA.metrics
+  const S = DATA.scopes[scope], R = S.results[protocol], mine = OWN[scope]?.[protocol] || {}, names = Object.keys(mine), floor = scope === "global" ? DATA.lowest : -Infinity;
+  const models = R.models.map((m, j) => ({id: m, own: false, score: R.score[j], floored: (R.floored || R.score)[j], others: R.others.map(x => x[j])}));
+  for (const m of names) {
+    const c = {id: m, own: true, score: [], floored: [], others: R.others.map(() => [])};
+    S.places.forEach((_, i) => { const r = Object.values(mine[m][i] || {}); for (const [k, f] of [["score", x => x[0]], ["floored", x => Math.max(floor, x[0])]]) c[k].push(r.length ? mean(r.map(f)) : null); c.others.forEach((x, n) => x.push(r.length && r.every(v => v[1 + n] != null) ? mean(r.map(v => v[1 + n])) : null)); });
+    models.push(c);
+  }
+  const number = k => R.metric[k] === "r" ? 0 : pick[DATA.kind[k]] || 0, metric = Object.fromEntries(TASKS.map(k => [k, number(k) ? DATA.metrics[DATA.kind[k]][number(k)] : R.metric[k]]));
+  for (const m of models) for (const f of ["score", "floored"]) m[f] = S.places.map(([k], i) => number(k) ? m.others[number(k) - 1][i] : m[f][i]);
+  const wanted = S.places.map((_, i) => i).filter(i => !chosen || chosen.has(S.places[i][1])), used = wanted.filter(i => models.every(m => m.score[i] != null));
+  const tasks = TASKS.filter(k => used.some(i => S.places[i][0] === k)), at = Object.fromEntries(tasks.map(k => [k, used.filter(i => S.places[i][0] === k)]));
+  const up = Object.fromEntries(tasks.map(k => [k, DATA.higher[metric[k]]])), here = {};
+  for (const m of models) Object.assign(m, {tasks: {}, places: {}});
+  for (const k of tasks) {
+    const sum = models.map(() => 0);
+    for (const i of at[k]) { here[i] = ranks(models.map(m => m.score[i]), up[k]); here[i].forEach((r, j) => sum[j] += r); }
+    models.forEach((m, j) => m.tasks[k] = {score: mean(at[k].map(i => m.floored[i])), rank: 1 + sum.filter(x => x < sum[j]).length});
+  }
+  models.forEach((m, j) => { m.rank = mean(tasks.map(k => m.tasks[k].rank)); m.at = Object.fromEntries(used.map(i => [i, here[i][j]])); });
+  models.sort((a, b) => a.rank - b.rank || (a.id === b.id ? a.own - b.own : a.id < b.id ? -1 : 1));  // models with the same mean rank stand in the order of their names
+  return {models, tasks, at, up, used, metric, wanted, missing: wanted.filter(i => !used.includes(i)).map(i => S.places[i])};
+}
+
+function addRuns(rows) {  // rows with the columns of city.csv; returns the messages for the reader
+  const notes = new Set(), added = {}, stop = m => { throw new Error(m); };
+  for (const r of rows) {
+    const S = DATA.scopes[r.scope] || stop(`Unknown scope: ${r.scope}`), R = S.results[r.protocol];
+    if (!R) { notes.add(`Left out: there are no published scores for the protocol ${r.protocol}.`); continue; }
+    const i = position[r.scope].get(r.task + "/" + r.place), score = Number(r.score);
+    if (i == null) { notes.add(`Left out: ${r.task} in ${r.place} is not part of the ${r.scope} evaluation.`); continue; }
+    if (r.metric !== R.metric[r.task]) stop(`${r.model}, ${r.task}: scored with ${r.metric}, the published scores with ${R.metric[r.task]}. Evaluate with the current version of the code.`);
+    if (!Number.isFinite(score) || r.score === "") stop(`${r.model}, ${r.task}, ${r.place}: a score is missing.`);
+    const name = r.protocol === "transfer" ? r.model.replace(/_joint$/, "") : r.model;
+    (((added[r.scope] ??= {})[r.protocol] ??= {})[name] ??= {})[i] ??= {};
+    added[r.scope][r.protocol][name][i][r.seed] = [score, ...R.others.map((_, n) => { const x = r[DATA.metrics[DATA.kind[r.task]][n + 1]]; return x == null || x === "" ? null : Number(x); })];
+    if (r.metric !== "r" && DATA.metrics[DATA.kind[r.task]].slice(1).some(x => r[x] == null || r[x] === "")) notes.add(`${r.model}: the file holds only the main metrics, so the model is missing from tables with others.`);
+  }
+  for (const s in added) for (const p in added[s]) for (const m in added[s][p]) {
+    const cells = Object.values(added[s][p][m]), few = cells.filter(c => Object.keys(c).length < 5).length;
+    ((OWN[s] ??= {})[p] ??= {})[m] = {...OWN[s][p][m], ...added[s][p][m]};
+    if (few) notes.add(`${m}: ${few} of ${cells.length} results have fewer than five seeds.`);
+  }
+  return {notes: [...notes], added};
+}
+
+function fromRecord(d) {  // a result file of cityrep evaluate
+  if (!Array.isArray(d.runs) || !d.metric || !d.task) return [];
+  return d.runs.map(r => ({...r, scope: d.scope, protocol: d.protocol, model: d.model, task: d.task, place: d.place, seed: r.seed, metric: d.metric, score: r[d.metric]}));
+}
+
+function fromTable(text) {
+  const [first, ...lines] = text.trim().split(/\r?\n/), names = first.replace(/^\uFEFF/, "").split(",").map(x => x.trim()), need = ["scope", "protocol", "model", "task", "place", "seed", "metric", "score"], gap = need.filter(k => !names.includes(k));
+  if (gap.length) throw new Error(`The table has no column ${gap.join(", ")}.`);
+  return lines.map(l => { const v = l.split(","); return Object.fromEntries(names.map((k, i) => [k, (v[i] ?? "").trim()])); });
+}
+// ---- end of calculation
+
+const $ = id => document.getElementById(id), names = {city: "City", global: "Global"}, values = {score: "score", rank: "rank"};
+const state = {scope: Object.keys(DATA.scopes)[0], split: "main", head: "main", value: "score", pick: {classification: 0, distribution: 0, regression: 0}, sort: "rank", up: true, task: "all", mapmodel: null, query: "", chosen: Object.fromEntries(Object.keys(DATA.scopes).map(s => [s, null])), focus: {city: null, global: null}, axis: "splits", acrosstask: "all", charttask: TASKS[0], tab: "ranking", pins: new Set()};
+const TABS = {ranking: "Ranking", places: "By city", settings: "Splits and task heads", own: "Your model"};
+const [first, second] = location.hash.slice(1).split("-");
+if (DATA.scopes[first]) state.scope = first; if (TABS[second]) state.tab = second; state.open = state.scope === "city";
+const el = (tag, text, attr = {}) => { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const k in attr) e.setAttribute(k, attr[k]); return e; };
+const place = p => DATA.countries[p] || p.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+const title = m => m.own ? m.id : DATA.models[m.id].title, setting = () => state.head === "main" ? state.split : state.head;
+const fmt = (x, n = 3) => !Number.isFinite(x) ? "–" : x.toFixed(n).replace("-", "−");
+const upward = (k, b) => ["rank", "model", "dim"].includes(k) || state.value === "rank" || !b.up[k];  // whether the best value comes first in ascending order
+
+function segment(id, options, key) {
+  $(id).replaceChildren(...options.map(([k, label]) => {
+    const b = el("button", label, {type: "button", "aria-pressed": state[key] === k});
+    b.onclick = () => { state[key] = k; if (key === "scope") { state.split = "main"; state.open = k === "city"; } if (key === "scope" || key === "split") state.head = "main"; if (key === "value") state.up = null; draw(); };
+    return b;
+  }));
+}
+
+function choice(id, options, key) {
+  $(id).replaceChildren(...options.map(([k, label]) => { const o = el("option", label, {value: k}); o.selected = k === state[key]; return o; }));
+  $(id).onchange = e => { state[key] = e.target.value; draw(); };
+}
+
+function header(columns, b) {
+  const tr = el("tr");
+  for (const [k, label, hint, sub] of columns) {
+    const th = el("th", null, {scope: "col"});
+    if (k == null) th.textContent = label;
+    else {
+      const x = el("button", label, {type: "button", title: hint || ""});
+      x.onclick = () => { if (state.sort === k) state.up = !state.up; else { state.sort = k; state.up = upward(k, b); } draw(); };
+      if (state.sort === k) th.setAttribute("aria-sort", state.up ? "ascending" : "descending");
+      th.append(x, el("small", sub));
+    }
+    tr.append(th);
+  }
+  const h = el("thead"); h.append(tr); return h;
+}
+
+function nameCell(m) {
+  const td = el("td", null, {class: "model"});
+  if (m.own) { td.append(el("div", m.id)); return td; }
+  const i = DATA.models[m.id]; td.append(el("a", i.title, {href: i.paper})); return td;
+}
+
+const nth = (m, models) => 1 + models.filter(x => x.rank < m.rank).length;  // models with the same mean rank share a number
+const cell = (text, best) => el("td", text, best ? {class: "best"} : {}), size = m => m.own ? null : DATA.models[m.id].dim;
+
+function draw() {
+  const S = DATA.scopes[state.scope], b = board(state.scope, setting(), state.chosen[state.scope], state.pick), v = state.value;
+  segment("scope", Object.keys(DATA.scopes).map(k => [k, ""]), "scope");
+  Object.entries(DATA.scopes).forEach(([k, s], i) => {
+    const count = n => new Set(s.places.map(x => x[n])).size, facts = [`${count(1)} ${k === "city" ? "cities" : "countries and territories"}`, `${count(0)} tasks`, ...(s.splits.length > 1 ? [`${s.splits.length} splits`] : [])];
+    $("scope").children[i].append(el("b", `${names[k]} evaluation`), el("span", facts.join(" · ")));
+  });
+  segment("split", S.splits, "split");
+  for (const e of document.querySelectorAll("[data-for=head]")) e.hidden = S.heads.length < 2 || state.split !== "main"; segment("head", S.heads, "head");
+  if (state.tab === "settings" && S.splits.length < 2) state.tab = "ranking";
+  segment("tabs", Object.entries(TABS).filter(([k]) => k !== "settings" || S.splits.length > 1).map(([k, t]) => [k, k === "places" && state.scope === "global" ? "By country" : t]), "tab");
+  for (const e of document.querySelectorAll("[data-tab]")) e.hidden = e.dataset.tab !== state.tab;
+  const front = state.scope === "global" && state.tab === "ranking";  // the world map opens the page of the global evaluation
+  for (const [box, home] of [["mapbox", front ? "mapfirst" : "mapsecond"], ["pick", state.tab === "settings" ? "picksecond" : "pickfirst"]]) if ($(box).parentNode !== $(home)) $(home).append($(box));
+  history.replaceState(null, "", "#" + [state.scope, state.tab].join("-"));
+  for (const k in state.pick) {
+    const r = k === "regression" && setting() === "transfer";
+    $(k).replaceChildren(...(r ? ["r"] : DATA.metrics[k]).map((m, n) => { const x = el("button", DATA.metric[m].replace(" ↓", ""), {type: "button", "aria-pressed": r || n === state.pick[k]}); x.onclick = () => { if (!r) state.pick[k] = n; state.up = null; draw(); }; return x; }));
+  }
+  segment("value", Object.entries(values), "value");
+  picker(S); if (state.tab === "places" || front) map(S);
+  $("about").textContent = S.splits.find(x => x[0] === state.split)[2];
+  for (const e of document.querySelectorAll(".results")) e.hidden = !b.used.length; $("empty").hidden = !!b.used.length || ["places", "own"].includes(state.tab); commands();
+  if (!b.used.length) { $("empty").textContent = b.wanted.length ? "Your results do not cover the selected places and metrics." : `Select at least one ${state.scope === "city" ? "city" : "country"}.`; return; }
+  if (!["rank", "model", "dim", ...b.tasks].includes(state.sort)) { state.sort = "rank"; state.up = true; }
+  state.up ??= upward(state.sort, b);
+  const get = m => state.sort === "model" ? title(m).toLowerCase() : state.sort === "dim" ? size(m) ?? Infinity : state.sort === "rank" ? m.rank : m.tasks[state.sort][v];
+  const number = new Map(b.models.map(m => [m, nth(m, b.models)])), order = [...b.models].sort((x, y) => { const p = get(x), q = get(y); return (p < q ? -1 : p > q ? 1 : 0) * (state.up ? 1 : -1) || number.get(x) - number.get(y); });
+  const best = Object.fromEntries(b.tasks.map(k => { const x = b.models.map(m => m.tasks[k][v]); return [k, upward(k, b) ? Math.min(...x) : Math.max(...x)]; })), body = el("tbody");
+  for (const m of order) {
+    const tr = el("tr", null, m.own ? {class: "mine"} : {});
+    tr.append(el("td", number.get(m)), nameCell(m), el("td", size(m)?.toLocaleString("en") ?? "–"), el("td", fmt(m.rank, 2)), ...b.tasks.map(k => cell(fmt(m.tasks[k][v], v === "rank" ? 0 : 3), m.tasks[k][v] === best[k])));
+    body.append(tr);
+  }
+  $("board").replaceChildren(header([[null, "#"], ["model", "Model"], ["dim", "Dim", "number of values in the vector"], ["rank", "Mean rank", "mean of the ranks in the tasks"], ...b.tasks.map(k => [k, DATA.short[k], "", v === "score" ? DATA.metric[b.metric[k]] : v])], b), body);
+  const say = {R2: "R²", r: "Pearson correlation r", MAE: "mean absolute error in standard deviations of the training labels (lower is better)", RMSE: "root mean square error in standard deviations of the training labels (lower is better)", F1_macro: "macro F1", precision_macro: "macro precision", recall_macro: "macro recall", accuracy: "accuracy", L1: "L1 distance between observed and predicted shares (lower is better)", KL: "KL divergence between observed and predicted shares (lower is better)", Chebyshev: "Chebyshev distance between observed and predicted shares (lower is better)"};
+  const over = state.scope === "city" ? "mean over the selected cities" : "mean over the selected countries, where an R² below −1 counts as −1";
+  $("legend").textContent = (b.missing.length ? `All models are compared on the ${b.used.length} of ${b.wanted.length} combinations of task and place that your results cover. Not covered: ${b.missing.slice(0, 6).map(([k, p]) => `${DATA.short[k]} in ${place(p)}`).join(", ")}${b.missing.length > 6 ? " and others" : ""}. ` : "") + `Scores: ${say[b.metric.gdp]}; for land use ${say[b.metric.landuse]}; for the age structure ${say[b.metric.age]}. Mean over five seeds, then ${over}. The best value of a task is bold; ↓: lower is better. Dim: number of values in the vector of a unit.${state.scope === "city" ? " The land use of Jakarta, London and Mumbai comes from OpenStreetMap, in the paper from other maps." : ""}`;
+  across(S, b); table = () => [order, b];
+}
+
+// map
+const RAMP = ["#d1eeea", "#a8dbd9", "#85c4c9", "#68abb8", "#4f90a6", "#3b738f", "#2a5674"].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+const night = matchMedia("(prefers-color-scheme: dark)"), still = matchMedia("(prefers-reduced-motion: reduce)"), M = {fill: {}, hot: null};
+const SHAPES = Object.entries(DATA.map.countries).map(([p, d]) => [p, new Path2D(d)]), REST = new Path2D(DATA.map.rest), EDGE = 45;
+const shade = x => { const s = (night.matches ? 1 - x : x) * (RAMP.length - 1), i = Math.min(Math.floor(s), RAMP.length - 2); return RAMP[i].map((v, n) => v + (RAMP[i + 1][n] - v) * (s - i)); };
+
+function byPlace(S) {  // values of every model in every place, for the task of the map
+  const b = board(state.scope, setting(), null, state.pick), k = state.task = b.tasks.includes(state.task) ? state.task : "all", every = k === "all", v = every ? "rank" : state.value;
+  const at = {}, tasks = {}; for (const i of b.used) { const [t, p] = S.places[i]; (tasks[p] ??= {})[t] = i; if (every || t === k) (at[p] ??= []).push(i); }
+  const one = (m, i, v) => v === "rank" ? m.at[i] : m.score[i];
+  return {b, k, every, v, at, tasks, one, value: (m, p) => mean(at[p].map(i => one(m, i, v))), low: v === "rank" || !b.up[k], digits: v === "rank" ? (every ? 1 : 0) : 3, name: every ? "mean rank" : v === "rank" ? "rank" : DATA.metric[b.metric[k]].replace(" ↓", ""), label: every ? "all tasks" : DATA.short[k]};
+}
+
+function map(S) {
+  const V = byPlace(S), {b, k, at, value, low, digits, name, label} = V, key = m => (m.own ? "own " : "") + m.id, m = b.models.find(m => key(m) === state.mapmodel) || b.models[0]; if (!m) return;
+  choice("mapmodel", b.models.map(x => [key(x), title(x)]), "mapmodel"); $("mapmodel").value = key(m);
+  choice("maptask", [["all", "All tasks"], ...b.tasks.map(t => [t, DATA.short[t]])], "task");
+  const values = Object.keys(at).map(p => value(m, p)), ends = state.scope === "city" ? [Math.min(...values), Math.max(...values)] : [quantile(values, .05), quantile(values, .95)], cut = state.scope === "city" ? ["", ""] : low ? ["≥ ", "≤ "] : ["≤ ", "≥ "];
+  const fill = {}; for (const p in at) { const x = Math.min(1, Math.max(0, (value(m, p) - ends[0]) / (ends[1] - ends[0] || 1))); fill[p] = shade(low ? 1 - x : x); }
+  Object.assign(M, {scope: state.scope, at, from: M.scope === state.scope ? M.fill : {}, to: fill, start: performance.now(), text: p => fmt(value(m, p), digits), tip: p => {
+    const order = b.models.map(x => [x, value(x, p)]).sort((x, y) => low ? x[1] - y[1] : y[1] - x[1]), n = order.findIndex(x => x[0] === m), box = [el("b", place(p)), el("span", `${label}, ${name}`, {class: "soft"})];
+    for (const [i, [x, y]] of order.entries()) if (i < 3 || i === n) { const d = el("div", null, i === n ? {class: "now"} : {}); d.append(el("span", `${i + 1}  ${title(x)}`), el("span", fmt(y, digits))); box.push(d); }
+    return box;
+  }});
+  $("world").setAttribute("aria-label", `Map of ${title(m)}, ${label}, ${name}. Search below for the values of a ${state.scope === "city" ? "city" : "country"}.`);
+  const bar = el("i"), [worst, top] = low ? [ends[1], ends[0]] : ends; bar.style.background = `linear-gradient(90deg, ${[0, .17, .33, .5, .67, .83, 1].map(x => `rgb(${shade(x).map(Math.round)})`)})`;
+  $("key").replaceChildren(el("span", `${title(m)}, ${label}, ${name}`), el("span", cut[0] + fmt(worst, digits)), bar, el("span", cut[1] + fmt(top, digits)), ...(state.scope === "city" ? [] : [el("u"), el("span", "no data"), el("span", "Click a country for its scores.")]));
+  cancelAnimationFrame(M.frame); paint(); detail(S, V);
+}
+
+function paint() {
+  const c = $("world"), width = c.parentNode.clientWidth; if (!width) return;
+  const ratio = devicePixelRatio || 1, scale = width / (DATA.map.width + 2 * EDGE), height = (DATA.map.height + 2 * EDGE) * scale, g = c.getContext("2d"), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  if (c.width !== Math.round(width * ratio) || c.height !== Math.round(height * ratio)) { c.width = Math.round(width * ratio); c.height = Math.round(height * ratio); }
+  M.scale = scale; g.setTransform(ratio * scale, 0, 0, ratio * scale, EDGE * ratio * scale, EDGE * ratio * scale); g.clearRect(-EDGE, -EDGE, DATA.map.width + 2 * EDGE, DATA.map.height + 2 * EDGE);
+  const t = still.matches ? 1 : Math.min(1, (performance.now() - M.start) / 350), e = t * (2 - t), grey = css("--dot"), surface = css("--sea"), base = [1, 3, 5].map(i => parseInt(grey.slice(i, i + 2), 16)), city = M.scope === "city";
+  const colour = p => { const to = M.to[p] || base, from = M.from[p] || base; return `rgb(${(M.fill[p] = from.map((x, n) => x + (to[n] - x) * e)).map(Math.round)})`; };
+  const shape = (path, fill, line, w) => { g.fillStyle = fill; g.fill(path); g.strokeStyle = line; g.lineWidth = w / scale; g.stroke(path); };
+  g.lineJoin = "round"; shape(REST, grey, surface, .8); for (const [p, d] of SHAPES) shape(d, city ? grey : colour(p), surface, .8);
+  if (!city) for (const p of [state.tab === "places" ? state.focus.global : null, M.hot]) { const d = SHAPES.find(x => x[0] === p); if (d) { g.strokeStyle = css("--text"); g.lineWidth = 1.8 / scale; g.stroke(d[1]); } }
+  if (city) {
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    for (const [p, [x, y]] of Object.entries(DATA.map.cities)) {
+      const X = (x + EDGE) * scale, Y = (y + EDGE) * scale, r = Math.max(6, width / 130) * (p === M.hot ? 1.2 : 1), left = ["sydney", "new_york"].includes(p), on = p === state.focus.city;
+      g.beginPath(); g.arc(X, Y, r + 2, 0, 7); g.fillStyle = on ? css("--text") : surface; g.fill(); g.beginPath(); g.arc(X, Y, r, 0, 7); g.fillStyle = colour(p); g.fill();
+      const text = place(p) + (M.at[p] ? "  " + M.text(p) : ""); g.font = `600 ${width > 700 ? 13 : 11}px system-ui, sans-serif`; g.textAlign = left ? "right" : "left"; g.textBaseline = "middle"; g.lineWidth = 4; g.strokeStyle = surface; g.fillStyle = css("--text");
+      const at = [text, X + (left ? -1 : 1) * (r + 6), Y]; g.strokeText(...at); g.fillText(...at);
+    }
+  }
+  if (t < 1) M.frame = requestAnimationFrame(paint);
+}
+
+function under(e) {  // the place at the pointer
+  const box = $("world").getBoundingClientRect(), x = (e.clientX - box.left) / M.scale - EDGE, y = (e.clientY - box.top) / M.scale - EDGE, g = $("world").getContext("2d");
+  if (M.scope === "city") { const [p, d] = Object.entries(DATA.map.cities).map(([p, [a, b]]) => [p, Math.hypot(a - x, b - y) * M.scale]).sort((a, b) => a[1] - b[1])[0]; return d < 22 ? p : null; }
+  g.save(); g.resetTransform(); let hit = null;
+  for (const reach of [0, 8, 14]) { g.lineWidth = reach / M.scale; hit = SHAPES.find(([, d]) => reach ? g.isPointInStroke(d, x, y) : g.isPointInPath(d, x, y)); if (hit) break; }  // small countries and islands also react close by
+  g.restore(); return hit ? hit[0] : null;
+}
+
+function point(e) {
+  const p = under(e), tip = $("tip"), stage = $("world").getBoundingClientRect();
+  if (p !== M.hot) { M.hot = p; cancelAnimationFrame(M.frame); paint(); if (p) tip.replaceChildren(...(M.at[p] ? M.tip(p) : [el("b", place(p)), el("span", "no data for this task", {class: "soft"})])); }
+  tip.hidden = !p; if (!p) return;
+  const x = e.clientX - stage.left, y = e.clientY - stage.top; tip.style.left = Math.max(0, x + 16 + tip.offsetWidth > stage.width ? x - 16 - tip.offsetWidth : x + 16) + "px"; tip.style.top = Math.max(0, Math.min(y + 12, stage.height - tip.offsetHeight)) + "px";
+}
+
+function focus(p) { state.focus[state.scope] = p; draw(); }
+
+function picker(S) {
+  const city = state.scope === "city", every = [...new Set(S.places.map(x => x[1]))].sort((x, y) => place(x).localeCompare(place(y), "en")), chosen = state.chosen[state.scope];
+  const q = city ? "" : state.query.toLowerCase(), names = every.filter(p => !chosen || chosen.has(p)).map(place);
+  $("fold").setAttribute("aria-expanded", state.open); $("list").hidden = !state.open; for (const i of ["all", "none"]) $(i).hidden = !state.open;
+  $("fold").textContent = `${city ? "Cities" : "Countries"} in the mean: ${!chosen ? `all ${every.length}` : names.length > 6 || !names.length ? `${names.length} of ${every.length}` : names.join(", ")}`;
+  $("query").hidden = city || !state.open; $("list").style.gridTemplateColumns = city ? "repeat(auto-fill, minmax(118px, 1fr))" : "";
+  $("list").replaceChildren(...every.filter(p => `${place(p)} ${p}`.toLowerCase().includes(q)).map(p => {
+    const l = el("label"), x = el("input", null, {type: "checkbox"}); x.checked = !chosen || chosen.has(p); x.value = p;
+    x.onchange = () => { const s = new Set(chosen || every); x.checked ? s.add(p) : s.delete(p); state.chosen[state.scope] = s.size === every.length ? null : s; const top = $("list").scrollTop; draw(); $("list").scrollTop = top; $("list").querySelector(`[value="${p}"]`)?.focus(); };
+    l.append(x, place(p)); return l;
+  }));
+}
+
+function quantile(v, q) { const s = [...v].sort((a, b) => a - b), x = (s.length - 1) * q, l = Math.floor(x); return s[l] + (s[Math.min(l + 1, s.length - 1)] - s[l]) * (x - l); }
+
+function detail(S, V) {  // models are rows; the columns are the tasks of one place, the cities, or the spread over the countries
+  const {b, k, every, v, at, tasks, one, value, low, digits, name, label} = V, city = state.scope === "city", p = state.focus[state.scope], places = Object.keys(at).sort((x, y) => place(x).localeCompare(place(y), "en"));
+  $("cities").hidden = !city; $("countries").hidden = city; $("everywhere").disabled = !p;
+  if (city) { $("focus").replaceChildren(...[[null, "All"], ...Object.keys(tasks).sort().map(x => [x, place(x)])].map(([x, t]) => { const e = el("button", t, {type: "button", "aria-pressed": x === p}); e.onclick = () => focus(x); return e; })); }
+  else { $("names").replaceChildren(...Object.keys(tasks).map(place).sort((x, y) => x.localeCompare(y, "en")).map(x => el("option", null, {value: x}))); if (document.activeElement !== $("search")) $("search").value = p ? place(p) : ""; }
+  let columns, note;
+  if (p) {
+    const ks = b.tasks.filter(t => t in tasks[p]);
+    columns = [["Mean rank", "", m => mean(ks.map(t => m.at[tasks[p][t]])), true, 2], ...b.tasks.map(t => [DATA.short[t], state.value === "score" ? DATA.metric[b.metric[t]] : "rank", m => t in tasks[p] ? one(m, tasks[p][t], state.value) : NaN, state.value === "rank" || !b.up[t], state.value === "rank" ? 0 : 3])];
+    note = `Mean over five seeds. Mean rank: mean of the ranks of a model in the ${ks.length} tasks with data${ks.length < b.tasks.length ? "; –: no data" : ""}.`;
+  } else if (city) {
+    columns = places.map(q => [place(q), "", m => value(m, q), low, v === "rank" ? (every ? 2 : 0) : 3]);
+    note = every ? "Mean of the ranks of a model in the tasks of a city. For scores choose a task or a city." : "Mean over five seeds.";
+  } else {
+    const all = new Map(b.models.map(m => [m, places.map(q => value(m, q))])), n = v === "rank" ? 2 : 3;
+    columns = [["Mean", "", m => v === "rank" ? mean(all.get(m)) : m.tasks[k].score, low, n], ...[[.1, "10%"], [.25, "25%"], [.5, "Median"], [.75, "75%"], [.9, "90%"]].map(([q, t]) => [t, "", m => quantile(all.get(m), q), low, n])];
+    note = `Spread over ${places.length} countries: 10% of the countries lie below the value under 10%, and so on.${every ? " Mean of the ranks of a model in the tasks of a country. For scores choose a task or a country." : ""}`;
+  }
+  $("placetitle").textContent = p ? place(p) : `${city ? "All cities" : "All countries"}: ${label}, ${name}`;
+  const first = columns[0][2], models = p ? [...b.models].sort((x, y) => first(x) - first(y)) : b.models, number = m => p ? 1 + models.filter(x => first(x) < first(m)).length : nth(m, models), best = columns.map(([, , f, low]) => { const x = models.map(f).filter(Number.isFinite); return low ? Math.min(...x) : Math.max(...x); });
+  const thead = el("thead"), tr = el("tr"), body = el("tbody"); thead.append(tr); tr.append(el("th", "#"), el("th", "Model"), ...columns.map(([t, sub]) => { const th = el("th", t); if (p) th.append(el("small", sub)); return th; }));
+  models.forEach(m => { const r = el("tr", null, m.own ? {class: "mine"} : {}); r.append(el("td", number(m)), nameCell(m), ...columns.map(([, , f, , d], j) => { const x = f(m); return cell(fmt(x, d), x === best[j]); })); body.append(r); });
+  $("detail").replaceChildren(thead, body); $("detailnote").textContent = note;
+}
+
+function across(S, b) {
+  if (!b.tasks.includes(state.acrosstask)) state.acrosstask = "all";
+  if (S.splits.length < 2) return;
+  charts(S, b);
+  segment("axis", [["splits", "splits"], ["heads", "task heads"]], "axis");
+  choice("acrosstask", [["all", "All tasks"], ...b.tasks.map(t => [t, DATA.short[t]])], "acrosstask");
+  const k = state.acrosstask, all = k === "all", v = all ? "rank" : state.value, columns = S[state.axis], boards = columns.map(c => board(state.scope, c[0], state.chosen[state.scope], state.pick));
+  const of = (b, m) => { const x = b.models.find(y => y.id === m.id && y.own === m.own); return !x || (!all && !x.tasks[k]) ? null : {value: all ? x.rank : x.tasks[k][v]}; };
+  const models = []; for (const b of boards) for (const m of b.models) if (!models.some(x => x.id === m.id && x.own === m.own)) models.push(m);
+  const best = boards.map(b => { const x = models.map(m => of(b, m)?.value).filter(Number.isFinite); return v === "rank" || !b.up[k] ? Math.min(...x) : Math.max(...x); });
+  const thead = el("thead"), tr = el("tr"), body = el("tbody"); thead.append(tr); tr.append(el("th", "#"), el("th", "Model"), ...columns.map(c => el("th", c[1])));
+  for (const m of models) { const r = el("tr", null, m.own ? {class: "mine"} : {}); r.append(el("td", boards[0].models.includes(m) ? nth(m, boards[0].models) : models.indexOf(m) + 1), nameCell(m)); boards.forEach((b, j) => { const x = of(b, m); r.append(cell(fmt(x?.value, v === "rank" ? (all ? 2 : 0) : 3), x && x.value === best[j])); }); body.append(r); }
+  $("settings").replaceChildren(thead, body);
+  $("acrossnote").textContent = (all ? `Mean of the ranks in the tasks.${state.value === "score" ? " For scores choose a task." : ""}` : `${DATA.short[k]}, ${v === "score" ? DATA.metric[boards[0].metric[k]] + (state.axis === "splits" && DATA.kind[k] === "regression" ? "; r for other cities" : "") : v}.`) + (state.axis === "heads" ? " All task heads use 10 × 10 blocks." : " All splits use the 1024-d MLP.");
+}
+
+// charts of the splits: random units against blocks, and the distance to the training data
+const NS = "http://www.w3.org/2000/svg", draw_ = (tag, attr = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); if (text != null) e.textContent = text; return e; };
+function ticks(lo, hi) { const raw = (hi - lo) / 5, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find(x => x * p >= raw) * p, out = []; for (let x = Math.ceil(lo / step - 1e-9) * step; x <= hi + step * 1e-9; x += step) out.push(x); return [out, Math.max(0, -Math.floor(Math.log10(step) + 1e-9))]; }
+
+function charts(S, b) {
+  const k = state.charttask = b.tasks.includes(state.charttask) ? state.charttask : b.tasks[0], W = 520, H = 400, L = 46, B = 42, T = 12, key = m => (m.own ? "own " : "") + m.id;
+  const other = ["random", "transfer"].includes(state.split) ? "main" : state.split, name = p => S.splits.find(x => x[0] === p)[1], get = p => { const x = board(state.scope, p, state.chosen[state.scope], state.pick); return new Map(x.models.filter(m => m.tasks[k]).map(m => [key(m), {m, x: m.tasks[k].score}])); };
+  choice("charttask", b.tasks.map(t => [t, DATA.short[t]]), "charttask");
+  const label = DATA.metric[b.metric[k] === "r" ? "R2" : b.metric[k]].replace(" ↓", ""), low = !DATA.higher[b.metric[k]], pins = state.pins.size ? state.pins : new Set([key(b.models[0])]);
+  const range = x => { const lo = Math.min(...x), hi = Math.max(...x), gap = (hi - lo || 1) * .07; return [lo - gap, hi + gap]; };
+  const group = (id, m) => { const g = draw_("g", {class: "m" + (pins.has(id) ? " pin" : "")}); g.append(draw_("title", {}, title(m))); g.addEventListener("click", () => { if (!state.pins.size) state.pins = new Set(pins); state.pins.has(id) ? state.pins.delete(id) : state.pins.add(id); charts(S, b); }); return g; };
+  const axis = (svg, at, lo, hi, side, R) => { const [t, n] = ticks(lo, hi); for (const x of t) { const q = at(x); svg.append(side ? draw_("line", {class: "grid", x1: L, x2: W - R, y1: q, y2: q}) : draw_("line", {class: "grid", x1: q, x2: q, y1: T, y2: H - B})); svg.append(draw_("text", side ? {x: L - 7, y: q + 4, "text-anchor": "end"} : {x: q, y: H - B + 17, "text-anchor": "middle"}, x.toFixed(n).replace("-", "−"))); } };
+
+  const one = get("random"), two = get(other), both = [...one.keys()].filter(i => two.has(i)), [lo, hi] = range(both.flatMap(i => [one.get(i).x, two.get(i).x])), X = x => L + (x - lo) / (hi - lo) * (W - L - 14), Y = y => H - B - (y - lo) / (hi - lo) * (H - B - T), svg = $("parity"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.replaceChildren();
+  axis(svg, X, lo, hi, false, 14); axis(svg, Y, lo, hi, true, 14); svg.append(draw_("line", {x1: X(lo), y1: Y(lo), x2: X(hi), y2: Y(hi), stroke: "var(--soft)", "stroke-dasharray": "4 4"}), draw_("text", {x: (L + W - 14) / 2, y: H - 6, "text-anchor": "middle"}, `${label}, random units`), draw_("text", {x: L + 6, y: T + 12}, `${label}, ${name(other)}`));
+  const taken = both.map(i => { const x = X(one.get(i).x), y = Y(two.get(i).x); return [x - 6, y - 6, x + 6, y + 6]; }); taken.push([L, T, L + 210, T + 18]);
+  for (const i of [...both].sort((p, q) => pins.has(q) - pins.has(p))) {
+    const m = one.get(i).m, x = X(one.get(i).x), y = Y(two.get(i).x), w = title(m).length * 6.7 + 4, g = group(i, m), spots = [[9, 4, 0], [-9, 4, 1], [9, 17, 0], [9, -9, 0], [-9, 17, 1], [-9, -9, 1], [9, 30, 0], [-9, 30, 1], [9, -22, 0], [-9, -22, 1]].map(([dx, dy, end]) => ({x: x + dx, y: y + dy, end, box: [x + dx - (end ? w : 0), y + dy - 11, x + dx + (end ? 0 : w), y + dy + 3]}));
+    const free = spots.find(q => q.box[0] > L && q.box[2] < W && q.box[1] > T && q.box[3] < H - B && !taken.some(t => q.box[0] < t[2] && q.box[2] > t[0] && q.box[1] < t[3] && q.box[3] > t[1]));
+    g.append(draw_("circle", {cx: x, cy: y, r: 5.5})); if (free) { taken.push(free.box); g.append(draw_("text", {x: free.x, y: free.y, "text-anchor": free.end ? "end" : "start"}, title(m))); } svg.append(g);
+  }
+  $("paritytitle").textContent = `Random units and ${name(other)}`;
+  $("paritynote").textContent = `One dot per model. ${low ? "Above" : "Below"} the dashed line a model is worse on ${name(other)} than on random units; the distance to the line is the loss.`;
+
+  const steps = [["main", "0 km"], ["buffer1km", "1 km"], ["buffer2km", "2 km"]].map(([p, t]) => [get(p), t]), names = [...steps[0][0].keys()].filter(i => steps.every(s => s[0].has(i))), [a, z] = range(names.flatMap(i => steps.map(s => s[0].get(i).x))), R = 92, x_ = n => L + 14 + n * (W - L - R - 24) / 2, y_ = y => H - B - (y - a) / (z - a) * (H - B - T), d = $("decay"); d.setAttribute("viewBox", `0 0 ${W} ${H}`); d.replaceChildren();
+  axis(d, y_, a, z, true, R); steps.forEach((s, n) => d.append(draw_("text", {x: x_(n), y: H - B + 17, "text-anchor": "middle"}, s[1]))); d.append(draw_("text", {x: x_(1), y: H - 6, "text-anchor": "middle"}, "buffer around the test blocks without training units"));
+  const ends = names.map(i => [i, y_(steps[2][0].get(i).x)]).sort((p, q) => p[1] - q[1]); let last = -99; for (const e of ends) { e.push(last = Math.max(e[1], last + 14)); } let limit = H - B - 4; for (const e of [...ends].reverse()) { e[2] = limit = Math.min(e[2], limit); limit -= 14; }
+  for (const [i, , y] of ends.sort((p, q) => pins.has(p[0]) - pins.has(q[0]))) { const m = steps[0][0].get(i).m, g = group(i, m), path = steps.map((s, n) => `${n ? "L" : "M"}${x_(n)} ${y_(s[0].get(i).x)}`).join(""); g.append(draw_("path", {d: path}), draw_("path", {d: path, class: "hit"}), draw_("text", {x: x_(2) + 12, y: y + 4}, title(m))); steps.forEach((s, n) => g.append(draw_("circle", {cx: x_(n), cy: y_(s[0].get(i).x), r: 4}))); d.append(g); }
+  $("decaynote").textContent = `${DATA.short[k]}, ${label}${low ? " (lower is better)" : ""}, 10 × 10 blocks. Training and validation units within the buffer are left out.`;
+}
+
+// the table as shown, for other programs
+let table = null;
+function rows() {
+  const [order, b] = table(), v = state.value, num = (x, n = 3) => Number.isFinite(x) ? x.toFixed(n) : "";
+  return [["Model", "Dim", "Mean rank", ...b.tasks.map(k => `${DATA.short[k]} (${v === "score" ? DATA.metric[b.metric[k]] : v})`)], ...order.map(m => [title(m), size(m) ?? "", num(m.rank, 2), ...b.tasks.map(k => num(m.tasks[k][v], v === "rank" ? 0 : 3))])];
+}
+$("copy").onclick = async () => {
+  const [first, ...rest] = rows(), text = [first, first.map((_, i) => i ? "---:" : "---"), ...rest].map(r => `| ${r.join(" | ")} |`).join("\n");
+  try { await navigator.clipboard.writeText(text); } catch { const t = el("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy as Markdown", 1500);
+};
+$("save").onclick = () => { const a = el("a", null, {href: URL.createObjectURL(new Blob([rows().map(r => r.join(",")).join("\n") + "\n"], {type: "text/csv"})), download: `cityrep_${state.scope}_${setting()}.csv`}); a.click(); URL.revokeObjectURL(a.href); };
+
+function commands() {
+  const g = state.scope === "global", s = g ? " --scope global" : "", p = setting(), t = p === "transfer", table = p === "main" ? state.scope : "robustness", c = state.chosen[state.scope], places = c && c.size && c.size < 9 ? " --places " + [...c].sort().join(" ") : "";
+  $("commands").textContent = `cityrep download${g ? " --scopes global" : ""}\ncityrep embed mymodel${s} --raster tiles/*.tif      # or --h3, or --function\n` + (t ? "cityrep transfer mymodel --jobs 8" : `cityrep evaluate mymodel${s}${p === "main" ? "" : ` --protocols ${p}`}${places} --jobs 8`) + `\ncityrep compare leaderboard/${table}.csv results${s}${p === "main" ? "" : ` --protocol ${p}`}`;
+}
+
+// own results
+async function open(files) {
+  const say = t => { $("status").hidden = false; $("status").textContent = t; };
+  try {
+    const rows = [];
+    for (const f of files) if (/\.json$/i.test(f.name)) { let d; try { d = JSON.parse(await f.text()); } catch { throw new Error(`${f.name} cannot be read.`); } rows.push(...fromRecord(d)); } else if (/\.csv$/i.test(f.name)) rows.push(...fromTable(await f.text()));
+    if (!rows.length) throw new Error("No results found in these files.");
+    const {notes, added} = addRuns(rows), found = Object.entries(added).flatMap(([s, x]) => Object.entries(x).map(([p, y]) => [s, p, Object.keys(y)]));
+    if (found.length) {
+      if (!OWN[state.scope]?.[setting()]) { const [s, p] = found[0], S = DATA.scopes[s]; state.scope = s; const split = S.splits.some(x => x[0] === p); state.split = split ? p : "main"; state.head = split ? "main" : p; }
+      $("clear").hidden = false; state.tab = "ranking";
+    }
+    const label = (s, p) => [...DATA.scopes[s].splits, ...DATA.scopes[s].heads].find(x => x[0] === p)[1];
+    say([...found.map(([s, p, m]) => `Read: ${m.join(", ")} (${names[s]}, ${label(s, p)})`), ...notes].join("\n")); draw();
+  } catch (e) { say(e.message); }
+}
+async function walk(entry) {
+  if (entry.isFile) return [await new Promise((yes, no) => entry.file(yes, no))];
+  const reader = entry.createReader(), out = [];
+  for (;;) { const part = await new Promise((yes, no) => reader.readEntries(yes, no)); if (!part.length) return out; for (const e of part) out.push(...await walk(e)); }
+}
+for (const [button, input] of [["folder", "infolder"], ["files", "infiles"]]) { $(button).onclick = () => $(input).click(); $(input).onchange = e => { open([...e.target.files]); e.target.value = ""; }; }
+$("clear").onclick = () => { for (const s in OWN) delete OWN[s]; $("clear").hidden = $("status").hidden = true; draw(); };
+document.ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+document.ondragleave = () => $("drop").classList.remove("over");
+document.ondrop = async e => { e.preventDefault(); $("drop").classList.remove("over"); const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry()).filter(Boolean); open((await Promise.all(entries.map(walk))).flat()); };
+$("world").onpointermove = $("world").onpointerdown = point; $("world").onpointerleave = () => { $("tip").hidden = true; M.hot = null; cancelAnimationFrame(M.frame); paint(); }; $("world").onclick = e => { const p = under(e); if (!p) return; const same = state.tab === "places" && p === state.focus[state.scope]; state.tab = "places"; focus(same ? null : p); };
+$("search").oninput = e => { const t = e.target.value.trim().toLowerCase(), p = Object.keys(DATA.countries).find(c => place(c).toLowerCase() === t || c.toLowerCase() === t); if (p) focus(p); else if (!t) focus(null); };
+$("search").onkeydown = e => { if (e.key !== "Enter") return; const t = e.target.value.trim().toLowerCase(), p = t && Object.keys(DATA.countries).find(c => place(c).toLowerCase().startsWith(t)); if (p) { e.target.blur(); focus(p); } };
+$("everywhere").onclick = () => focus(null);
+new ResizeObserver(() => { cancelAnimationFrame(M.frame); paint(); }).observe($("world").parentNode); night.onchange = draw;
+$("query").oninput = e => { state.query = e.target.value.trim(); draw(); };
+$("fold").onclick = () => { state.open = !state.open; draw(); };
+$("all").onclick = () => { state.chosen[state.scope] = null; draw(); };
+$("none").onclick = () => { state.chosen[state.scope] = new Set(); draw(); };
+draw();
+</script>
+</body>
+</html>

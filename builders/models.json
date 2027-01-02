@@ -1,0 +1,14 @@
+{
+ "alphaearth": {"title": "AlphaEarth", "input": "raster", "dim": 64, "trained_on": "global"},
+ "tessera": {"title": "TESSERA", "input": "raster", "dim": 128, "trained_on": "global"},
+ "aether": {"title": "AETHER", "input": "raster", "dim": 128, "trained_on": "city"},
+ "geoclip": {"title": "GeoCLIP", "input": "location", "dim": 512, "trained_on": "global"},
+ "satclip": {"title": "SatCLIP", "input": "location", "dim": 256, "trained_on": "global"},
+ "calliper": {"title": "CaLLiPer", "input": "location", "dim": 128, "trained_on": "city"},
+ "space2vec": {"title": "Space2Vec", "input": "location", "dim": 64, "trained_on": "city"},
+ "pe": {"title": "PE", "input": "location", "dim": 192, "trained_on": "nothing"},
+ "cityfm": {"title": "CityFM", "input": "h3", "dim": 1792, "trained_on": "city"},
+ "musecl": {"title": "MuseCL", "input": "h3", "dim": 128, "trained_on": "city"},
+ "urban2vec": {"title": "Urban2Vec", "input": "h3", "dim": 200, "trained_on": "city"},
+ "place2vec": {"title": "Place2Vec", "input": "h3", "dim": 350, "trained_on": "city"}
+}

@@ -1,0 +1,21 @@
+# Python 3.12. The full list of installed versions is in requirements.lock.txt.
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==27.0.0
+scipy==1.18.1
+scikit-learn==1.10.0
+rasterio==1.5.2
+pyproj==3.8.0
+shapely==2.2.0
+geopandas==1.2.1
+pyogrio==0.13.0
+h3==4.5.1
+h5py==3.16.0
+duckdb==2.0.1
+zarr==3.5.0
+fsspec==2026.9.0
+aiohttp==3.14.5
+osmium==4.4.0
+pytest==9.2.0

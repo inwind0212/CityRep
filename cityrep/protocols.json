@@ -1,0 +1,17 @@
+{
+ "city": {
+  "main": {"title": "10 x 10 blocks", "split": {"kind": "blocks", "n": 10}, "head": {"patience": 10}},
+  "buffer1km": {"title": "10 x 10 blocks, 1 km buffer", "split": {"kind": "blocks", "n": 10, "buffer_m": 1000}, "head": {"patience": 10}},
+  "buffer2km": {"title": "10 x 10 blocks, 2 km buffer", "split": {"kind": "blocks", "n": 10, "buffer_m": 2000}, "head": {"patience": 10}},
+  "blocks20": {"title": "20 x 20 blocks", "split": {"kind": "blocks", "n": 20}, "head": {"patience": 10}},
+  "fixed2km": {"title": "2 km squares", "split": {"kind": "fixed_blocks", "size_m": 2000}, "head": {"patience": 10}},
+  "random": {"title": "random units", "split": {"kind": "random"}, "head": {"patience": 10}},
+  "linear": {"title": "linear head", "split": {"kind": "blocks", "n": 10}, "head": {"patience": 10, "hidden": 0}},
+  "mlp256": {"title": "head with 256 hidden values", "split": {"kind": "blocks", "n": 10}, "head": {"patience": 10, "hidden": 256}},
+  "mlp512": {"title": "head with 512 hidden values", "split": {"kind": "blocks", "n": 10}, "head": {"patience": 10, "hidden": 512}},
+  "unscaled": {"title": "features not scaled to unit length", "split": {"kind": "blocks", "n": 10}, "unit_length": false, "head": {"patience": 10}}
+ },
+ "global": {
+  "main": {"title": "5 km squares", "split": {"kind": "utm_blocks", "size_m": 5000}, "head": {"patience": 10}}
+ }
+}
